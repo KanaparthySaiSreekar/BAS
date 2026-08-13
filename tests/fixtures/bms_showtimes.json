@@ -1,0 +1,121 @@
+{
+  "data": {
+    "topStickyWidgets": [
+      {
+        "type": "horizontal-text-list",
+        "data": [
+          {
+            "leftText": {
+              "data": [
+                {
+                  "components": [
+                    {"text": "Telugu • 2D, IMAX 2D, 4DX"}
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "type": "horizontal-block-list",
+        "data": [
+          {"id": "20260720", "styleId": "date-selected", "data": ["MON", "20", "JUL"]},
+          {"id": "20260721", "styleId": "date-default", "data": ["TUE", "21", "JUL"]},
+          {"id": "20260722", "styleId": "date-disabled", "data": ["WED", "22", "JUL"]}
+        ]
+      }
+    ],
+    "bottomSheetData": {
+      "format-selector": {
+        "widgets": [
+          {
+            "type": "vertical-text-list",
+            "data": [
+              {"styleId": "bottomsheet-title", "text": "Select a format"},
+              {"styleId": "bottomsheet-subtitle", "text": "Dhurandhar"}
+            ]
+          }
+        ]
+      }
+    },
+    "showtimeWidgets": [
+      {
+        "type": "groupList",
+        "data": [
+          {
+            "type": "venueGroup",
+            "data": [
+              {
+                "type": "venue-card",
+                "additionalData": {
+                  "venueCode": "RAKK",
+                  "venueName": "Rakki Cinemas: OMR, Kelambakkam"
+                },
+                "showtimes": [
+                  {
+                    "title": "07:20 PM",
+                    "screenAttr": "2D",
+                    "additionalData": {
+                      "sessionId": "1978",
+                      "showDateCode": "20260720",
+                      "showTimeCode": "1920",
+                      "attributes": "2D",
+                      "categories": [
+                        {"priceDesc": "Premium", "curPrice": "190.00", "availStatus": "3"},
+                        {"priceDesc": "Elite", "curPrice": "150.00", "availStatus": "3"}
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "venue-card",
+                "additionalData": {
+                  "venueCode": "AGSM",
+                  "venueName": "AGS Cinemas: Maduravoyal"
+                },
+                "showtimes": [
+                  {
+                    "title": "12:00 PM",
+                    "screenAttr": "SCREEN 3 IMAX 2D DOLBY ATMOS",
+                    "additionalData": {
+                      "sessionId": "54452",
+                      "cutOffDateTime": "202607201130",
+                      "showTimeCode": "1200",
+                      "categories": [
+                        {"priceDesc": "DIAMOND", "curPrice": "210.00", "availStatus": "3"},
+                        {"priceDesc": "PEARL", "curPrice": "60.00", "availStatus": "0"}
+                      ]
+                    }
+                  },
+                  {
+                    "title": "11:30 PM",
+                    "screenAttr": "4DX",
+                    "additionalData": {
+                      "sessionId": "54615",
+                      "showDateCode": "20260720",
+                      "showTimeCode": "2330",
+                      "categories": [
+                        {"priceDesc": "DIAMOND", "curPrice": "210.00", "availStatus": "0"}
+                      ]
+                    }
+                  },
+                  {
+                    "title": "",
+                    "screenAttr": "2D",
+                    "additionalData": {
+                      "sessionId": "99999",
+                      "showDateCode": "20260720",
+                      "categories": []
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

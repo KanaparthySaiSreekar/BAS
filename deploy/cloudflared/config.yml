@@ -1,0 +1,21 @@
+# Alternative to the token-based tunnel in docker-compose.yml, for a
+# credentials-file tunnel run directly on the host:
+#
+#   cloudflared tunnel create showting
+#   cloudflared tunnel route dns showting showting.kanapa.space
+#   cloudflared tunnel --config deploy/cloudflared/config.yml run showting
+#
+# Telegram requires a valid public certificate on the webhook URL, which the
+# tunnel terminates for you - no port forwarding, no certbot, no open ports.
+
+tunnel: showting
+credentials-file: /etc/cloudflared/showting.json
+
+ingress:
+  - hostname: showting.kanapa.space
+    service: http://localhost:8000
+    originRequest:
+      connectTimeout: 10s
+      noTLSVerify: false
+  # Every ingress list must end with a catch-all.
+  - service: http_status:404

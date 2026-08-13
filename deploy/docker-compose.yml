@@ -1,0 +1,106 @@
+# Homelab stack: Postgres + API + worker, exposed through a Cloudflare Tunnel.
+#
+#   docker compose -f deploy/docker-compose.yml --env-file .env up -d
+#
+# The API and the worker run the same image with different commands, so a
+# blocked scraper can never take the bot's webhook down with it.
+
+name: showting
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-showting}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-showting}
+      POSTGRES_DB: ${POSTGRES_DB:-showting}
+      TZ: Asia/Kolkata
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-showting}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Not published: only the compose network needs it.
+    expose:
+      - "5432"
+
+  migrate:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: "no"
+    env_file: ../.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-showting}:${POSTGRES_PASSWORD:-showting}@db:5432/${POSTGRES_DB:-showting}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["alembic", "upgrade", "head"]
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-showting}:${POSTGRES_PASSWORD:-showting}@db:5432/${POSTGRES_DB:-showting}
+      # The worker runs as its own service below.
+      RUN_WORKERS_IN_API: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      # Bound to loopback: the tunnel reaches it, the LAN does not.
+      - "127.0.0.1:8000:8000"
+    command:
+      ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+
+  worker:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-showting}:${POSTGRES_PASSWORD:-showting}@db:5432/${POSTGRES_DB:-showting}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    command: ["python", "-m", "workers.runner"]
+
+  # Long-polling bot. Use this OR webhook mode in the API, never both -
+  # Telegram will not deliver updates to a webhook while polling is open.
+  bot:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-showting}:${POSTGRES_PASSWORD:-showting}@db:5432/${POSTGRES_DB:-showting}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    command: ["python", "-m", "bot.main"]
+    profiles: ["polling"]
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - api
+    profiles: ["tunnel"]
+
+volumes:
+  db_data:
